@@ -8,7 +8,6 @@ import androidx.lifecycle.lifecycleScope
 import app.allever.android.lib.ad.R
 import app.allever.android.lib.basic.ProjectConfig
 import com.allever.android.lib.ad.AdBusiness
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -30,7 +29,8 @@ class NativeAutoRefresher private constructor(
     private val container: ViewGroup,
     private val skipIntervalCheck: Boolean,
     private val minIntervalSec: Long,
-    private val maxIntervalSec: Long
+    private val maxIntervalSec: Long,
+    private val useLocal: Boolean
 ) {
 
     private var job: Job? = null
@@ -58,17 +58,27 @@ class NativeAutoRefresher private constructor(
         log("原生广告定时刷新启动，间隔区间：${minIntervalSec}s ~ ${maxIntervalSec}s")
         job = lifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
             log("立即执行首次刷新")
-            runCatching { AdBusiness.loadNativeAd(container, page, nativeLayout, skipIntervalCheck) }
+            runCatching { realLoadNative() }
             while (isActive) {
                 val delaySec = Random.nextLong(minIntervalSec, maxIntervalSec + 1)
                 log("下一次刷新将在 ${delaySec}s 后执行")
                 delay(delaySec * 1000L)
                 if (isActive) {
                     log("执行定时刷新")
-                    runCatching { AdBusiness.loadNativeAd(container, page, nativeLayout, skipIntervalCheck) }
+                    runCatching {
+                        realLoadNative()
+                    }
                 }
             }
             log("定时刷新协程已退出")
+        }
+    }
+
+    private fun realLoadNative() {
+        if (useLocal) {
+            AdBusiness.loadLocalNativeAd(container, page)
+        } else {
+            AdBusiness.loadNativeAd(container, page, nativeLayout, skipIntervalCheck)
         }
     }
 
@@ -112,6 +122,7 @@ class NativeAutoRefresher private constructor(
 
         private var minIntervalSec: Long = if (ProjectConfig.isPrivateChannel()) 90L else 40L
         private var maxIntervalSec: Long = if (ProjectConfig.isPrivateChannel()) 120L else 60L
+        private var useLocal = false
 
         fun page(page: String): Builder {
             this.page = page
@@ -139,6 +150,11 @@ class NativeAutoRefresher private constructor(
             return this
         }
 
+        fun useLocal(useLocal: Boolean): Builder {
+            this.useLocal = useLocal
+            return this
+        }
+
         fun start(): NativeAutoRefresher {
             return NativeAutoRefresher(
                 lifecycleOwner = lifecycleOwner,
@@ -147,7 +163,8 @@ class NativeAutoRefresher private constructor(
                 container,
                 skipIntervalCheck = skipIntervalCheck,
                 minIntervalSec = minIntervalSec,
-                maxIntervalSec = maxIntervalSec
+                maxIntervalSec = maxIntervalSec,
+                useLocal
             ).also { it.start() }
         }
     }
