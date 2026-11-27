@@ -85,7 +85,7 @@ object AdBusiness {
         val binding = AdLocalNativeBinding.inflate(
             LayoutInflater.from(viewGroup.context),
             viewGroup,
-            true
+            false
         )
         binding.adIcon.loadRound(RecommendId.getIconRes(recommend.id), 12f)
         binding.adHeadline.text = recommend.name
@@ -96,8 +96,8 @@ object AdBusiness {
         binding.adCta.setOnClickListener {
             RecommendUtils.jumpToAppStore(recommend.pkg)
         }
-        viewGroup.removeAllViews()
-        viewGroup.addView(binding.root)
+        // 与 AdMob 原生广告一致，交叉淡入淡出替换，避免切换突兀
+        AdManager.replaceWithFade(viewGroup, binding.root)
         localNativeCache[page] = viewGroup
     }
 

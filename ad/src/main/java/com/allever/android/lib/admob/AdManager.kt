@@ -1,11 +1,15 @@
 package com.allever.android.lib.admob
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
@@ -771,20 +775,29 @@ object AdManager {
             return
         }
 
-        destroyNativeAd(page)
+        // 同一 page 重新绑定到新容器时，先清理旧容器，避免旧广告残留在别处
+        mNativeBannerGroup[page]?.takeIf { it !== viewGroup }?.let { prevGroup ->
+            mNativeBannerCache.remove(page)?.destroy()
+            prevGroup.removeAllViews()
+        }
+
+        // 不立即清空 View：保留旧广告展示，等新广告就绪后再交叉淡入淡出
+        val oldNativeAd = mNativeBannerCache[page]
         mNativeBannerGroup[page] = viewGroup
         val adId = mAdConfig.getAdId(IAdConfig.NATIVE_AD)
         val adLoader = AdLoader.Builder(viewGroup.context, adId)
-            .forNativeAd {
+            .forNativeAd { nativeAd ->
                 log("forNativeAd")
-                mNativeBannerCache[page] = it
+                mNativeBannerCache[page] = nativeAd
                 // 仅在广告成功加载时更新时间戳，失败不占用间隔
                 mLastNativeLoadTime = System.currentTimeMillis()
                 val adView = LayoutInflater.from(viewGroup.context)
                     .inflate(adLayoutId, null) as NativeAdView
-                viewGroup.removeAllViews()
-                setNativeAdViewContent(it, adView)
-                viewGroup.addView(adView)
+                setNativeAdViewContent(nativeAd, adView)
+                replaceWithFade(viewGroup, adView) {
+                    // 过渡结束后再销毁旧广告，避免旧广告提前失效导致画面闪烁
+                    oldNativeAd?.takeIf { it !== nativeAd }?.destroy()
+                }
             }
             .withAdListener(object : AdListener() {
                 override fun onAdLoaded() {
@@ -812,6 +825,84 @@ object AdManager {
     fun destroyNativeAd(page: String) {
         mNativeBannerCache.remove(page)?.destroy()
         mNativeBannerGroup.remove(page)?.removeAllViews()
+    }
+
+    /**
+     * 交叉淡入淡出替换容器内容。
+     * 旧 View 淡出的同时新 View 淡入；当容器高度为 wrap_content 时,
+     * 同步平滑过渡容器高度，避免新旧广告高度不同造成跳动。
+     *
+     * @param onEnd 过渡结束（新 View 完全显示）后的回调
+     */
+    fun replaceWithFade(
+        container: ViewGroup,
+        newView: View,
+        duration: Long = 1000L,
+        onEnd: (() -> Unit)? = null
+    ) {
+        val oldViews = (0 until container.childCount).map { container.getChildAt(it) }
+
+        // 没有旧内容或容器未挂载时直接替换，不做动画
+        if (oldViews.isEmpty() || !container.isAttachedToWindow) {
+            container.removeAllViews()
+            newView.alpha = 1f
+            container.addView(newView)
+            onEnd?.invoke()
+            return
+        }
+
+        val lp = container.layoutParams
+        val oldHeight = container.height
+        val canAnimateHeight = lp != null &&
+                lp.height == ViewGroup.LayoutParams.WRAP_CONTENT &&
+                oldHeight > 0
+
+        // 先按容器可用宽度测量新 View 的自然高度，作为高度动画的目标值
+        var newHeight = 0
+        if (canAnimateHeight) {
+            val contentWidth = container.width - container.paddingLeft - container.paddingRight
+            if (contentWidth > 0) {
+                newView.measure(
+                    View.MeasureSpec.makeMeasureSpec(contentWidth, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                )
+                newHeight = newView.measuredHeight +
+                        container.paddingTop + container.paddingBottom
+            }
+        }
+
+        // 锁定当前高度，避免新 View 加入的瞬间把容器直接撑到新高度
+        if (canAnimateHeight && newHeight > 0) {
+            lp.height = oldHeight
+        }
+
+        newView.alpha = 0f
+        container.addView(newView)
+        newView.animate().alpha(1f).setDuration(duration).withEndAction {
+            onEnd?.invoke()
+        }.start()
+        oldViews.forEach { old ->
+            old.animate().alpha(0f).setDuration(duration).withEndAction {
+                container.removeView(old)
+            }.start()
+        }
+
+        if (canAnimateHeight && newHeight > 0 && newHeight != oldHeight) {
+            ValueAnimator.ofInt(oldHeight, newHeight).apply {
+                this.duration = duration
+                addUpdateListener { animator ->
+                    lp.height = animator.animatedValue as Int
+                    container.layoutParams = lp
+                }
+                addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        lp.height = ViewGroup.LayoutParams.WRAP_CONTENT
+                        container.layoutParams = lp
+                    }
+                })
+                start()
+            }
+        }
     }
 
     private fun setNativeAdViewContent(nativeAd: NativeAd, adNativeView: NativeAdView) {
