@@ -30,6 +30,20 @@
     <string name="bc_ad_fail_gift_hint">已送您 %d 次使用次数</string>
     <string name="bc_bc_cancel">取消</string>
 
+    <!-- ===== Update Dialog ===== -->
+    <string name="bc_update_title">发现新版本</string>
+    <string name="bc_update_version">版本 %1$s</string>
+    <string name="bc_update_now">立即更新</string>
+    <string name="bc_update_later">以后再说</string>
+    <string name="bc_update_exit">退出应用</string>
+    <string name="bc_update_jump_failed">无法打开 Google Play</string>
+
+    <!-- ===== Genuine Warning Dialog ===== -->
+    <string name="bc_genuine_title">非正版应用</string>
+    <string name="bc_genuine_version">当前版本：%1$s</string>
+    <string name="bc_genuine_message">当前应用非官方正版，为了您的使用安全，请前往 Google Play 下载正版应用。</string>
+    <string name="bc_genuine_get_official">获取正版</string>
+
     <!-- ===== Usage Reward Dialog (positive, triggered by tapping badge) ===== -->
     <string name="bc_usage_reward_title">获取更多次数</string>
     <string name="bc_usage_reward_message">观看短视频，立即获得额外使用次数。</string>
