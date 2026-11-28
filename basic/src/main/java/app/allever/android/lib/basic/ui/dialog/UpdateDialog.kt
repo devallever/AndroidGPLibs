@@ -7,10 +7,11 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Process
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.WindowManager
 import app.allever.android.lib.basic.R
+import app.allever.android.lib.basic.core.log
+import app.allever.android.lib.basic.core.logE
 import app.allever.android.lib.basic.core.toast
 import app.allever.android.lib.basic.databinding.DialogBasicUpdateBinding
 import app.allever.android.lib.basic.update.VersionInfo
@@ -48,6 +49,10 @@ class UpdateDialog private constructor(
 
     private fun bind() {
         val versionText = info.versionName.ifBlank { info.versionCode.toString() }
+        log(
+            "update: dialog bind, versionName=${info.versionName}, " +
+                "versionCode=${info.versionCode}, force=${info.force}"
+        )
         binding.tvVersionName.text = activity.getString(R.string.bc_update_version, versionText)
         binding.tvUpdateDesc.text = info.desc
 
@@ -70,6 +75,7 @@ class UpdateDialog private constructor(
      * 退出应用：关闭当前任务栈内所有页面并结束进程
      */
     private fun exitApp() {
+        log("update: user exit app")
         dialog.dismiss()
         activity.finishAffinity()
         Process.killProcess(Process.myPid())
@@ -80,14 +86,17 @@ class UpdateDialog private constructor(
      */
     private fun jumpToPlay() {
         val pkg = activity.packageName
+        log("ILogger", "update: jump to Google Play, pkg=$pkg")
         val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg")).apply {
             setPackage("com.android.vending")
         }
         try {
             activity.startActivity(marketIntent)
+            log("update: open market success")
             return
         } catch (e: Exception) {
-            Log.e("ILogger", "update: open market failed -> ${e.message}")
+            e.printStackTrace()
+            logE("update: open market failed -> ${e.message}")
         }
 
         try {
@@ -97,15 +106,21 @@ class UpdateDialog private constructor(
                     Uri.parse("https://play.google.com/store/apps/details?id=$pkg")
                 )
             )
+            log("update: open play web success")
         } catch (e: Exception) {
-            Log.e("ILogger", "update: open play web failed -> ${e.message}")
+            e.printStackTrace()
+            logE("update: open play web failed -> ${e.message}")
             toast(activity.getString(R.string.bc_update_jump_failed))
         }
     }
 
     fun show() {
         if (activity.isFinishing || activity.isDestroyed) return
-        if (dialog.isShowing) return
+        if (dialog.isShowing) {
+            log("update: dialog is showing, skip")
+            return
+        }
+        log("update: dialog show, versionCode=${info.versionCode}")
         dialog.show()
         // Dialog 默认 wrap_content 会导致宽度过窄，这里强制宽度为屏幕的 99%，与激励弹窗一致
         dialog.window?.let { window ->

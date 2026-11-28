@@ -28,7 +28,8 @@ class MyApp : App() {
                 "https://devallever.github.io/app/androidgplibs/version.json",
 //                "",
 //                "",
-                { BillingManager.getHasActiveSubscriptionCache() },
+                officialPackageName = "com.allever.demo.asprojectkt",
+                hasActiveSubscriptionCache = { BillingManager.getHasActiveSubscriptionCache() },
             ) {
                 BillingManager.init(context, "https://baidu.com") { connected ->
                     // 等待 BillingManager 异步刷新完订阅状态后，推送给 AdManager

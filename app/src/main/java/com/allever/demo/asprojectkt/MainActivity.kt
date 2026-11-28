@@ -16,6 +16,7 @@ import app.allever.android.lib.basic.core.toast
 import app.allever.android.lib.basic.ui.BasicSettingActivity
 import app.allever.android.lib.basic.ui.dialog.UsageLimitDialog
 import app.allever.android.lib.basic.update.VersionHelper
+import app.allever.android.lib.basic.verify.AppVerifyHelper
 import app.allever.android.lib.billing.BillingActivity
 import app.allever.android.lib.recommend.ui.RecommendDialog
 import app.allever.android.lib.recommend.ui.RecommendListActivity
@@ -132,6 +133,8 @@ class MainActivity : AbstractBindingActivity<ActivityMainBinding>() {
     override fun onResume() {
         super.onResume()
         mBinding.leftCountView.updateLeftCount()
-        VersionHelper.checkAndShow(this)
+        if (!AppVerifyHelper.checkAndWarn(this)) {
+            VersionHelper.checkAndShow(this)
+        }
     }
 }

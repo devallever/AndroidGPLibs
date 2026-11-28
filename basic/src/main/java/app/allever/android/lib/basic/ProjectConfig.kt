@@ -14,6 +14,7 @@ import com.allever.android.lib.admob.GDPRHelper
 import com.allever.android.lib.admob.IAdConfig
 import com.allever.android.lib.admob.config.AdConfigHelper
 import app.allever.android.lib.basic.update.VersionHelper
+import app.allever.android.lib.basic.verify.AppVerifyHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +31,11 @@ object ProjectConfig {
         RecommendHelper.init(context)
         AdConfigHelper.init(context, config.adConfigUrl)
         VersionHelper.init(context, config.versionCheckUrl)
+        AppVerifyHelper.init(
+            context,
+            config.officialPackageName,
+            config.officialSignatureSha256
+        )
 
         if (executeInit) {
 

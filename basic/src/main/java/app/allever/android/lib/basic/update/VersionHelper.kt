@@ -4,8 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import androidx.core.content.pm.PackageInfoCompat
+import app.allever.android.lib.basic.core.log
 import app.allever.android.lib.basic.core.store.StoreCore
 import app.allever.android.lib.basic.ui.dialog.UpdateDialog
 import com.google.gson.Gson
@@ -33,8 +33,6 @@ import java.util.Locale
  * assets 兜底默认 version_code = 0，即离线时不提示更新。
  */
 object VersionHelper {
-
-    private const val TAG = "ILogger"
 
     /** 网络超时时间 */
     private const val TIME_OUT = 10_000
@@ -259,6 +257,7 @@ object VersionHelper {
                 remove("version_code")
                 remove("desc")
                 remove("force")
+                remove("verify")
             }
             info.copy(extras = if (extras.size() > 0) extras else null)
         } catch (e: Exception) {
@@ -338,9 +337,5 @@ object VersionHelper {
         } finally {
             connection?.disconnect()
         }
-    }
-
-    private fun log(msg: String) {
-        Log.d(TAG, msg)
     }
 }

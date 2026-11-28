@@ -38,6 +38,12 @@
     <string name="bc_update_exit">Exit</string>
     <string name="bc_update_jump_failed">Unable to open Google Play</string>
 
+    <!-- ===== Genuine Warning Dialog ===== -->
+    <string name="bc_genuine_title">Unofficial version</string>
+    <string name="bc_genuine_version">Installed version: %1$s</string>
+    <string name="bc_genuine_message">This app is not an official release. For your security, please download the official version from Google Play.</string>
+    <string name="bc_genuine_get_official">Get official version</string>
+
 
     <!-- ===== Usage Reward Dialog (positive, triggered by tapping badge) ===== -->
     <string name="bc_usage_reward_title">Get more uses</string>
