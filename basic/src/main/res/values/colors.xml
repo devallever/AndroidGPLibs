@@ -43,6 +43,12 @@
     <color name="bc_gradient_start">#5B7CFA</color>
     <color name="bc_gradient_end">#8B5CF6</color>
 
+    <!-- 警告/安全配色 -->
+    <color name="bc_warning_gradient_start">#FF7A85</color>
+    <color name="bc_warning_gradient_end">#E53935</color>
+    <color name="bc_safe_gradient_start">#4CD964</color>
+    <color name="bc_safe_gradient_end">#2E9E4F</color>
+
     <color name="bc_card_bg">#FFFFFF</color>
     <color name="bc_card_shadow">#14000000</color>
 

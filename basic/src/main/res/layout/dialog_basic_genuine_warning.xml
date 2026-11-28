@@ -24,7 +24,7 @@
             android:layout_width="64dp"
             android:layout_height="64dp"
             android:layout_marginBottom="16dp"
-            android:background="@drawable/bc_dialog_icon_circle_bg"
+            android:background="@drawable/bc_dialog_icon_circle_warning_bg"
             android:padding="14dp"
             android:src="@drawable/ic_bc_warning"
             app:tint="@color/white" />
@@ -71,7 +71,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="10dp"
-            android:background="@drawable/bc_dialog_btn_reward_bg"
+            android:background="@drawable/bc_dialog_btn_safe_bg"
             android:elevation="4dp"
             android:gravity="center"
             android:paddingTop="16dp"
