@@ -23,6 +23,7 @@ data class VersionInfo(
 /**
  * 正版校验配置，由远程 version.json 下发
  */
+@Keep
 data class VerifyInfo(
     /** 已发布的正版版本号列表 */
     @SerializedName("version_names") val versionNames: List<String> = emptyList()
